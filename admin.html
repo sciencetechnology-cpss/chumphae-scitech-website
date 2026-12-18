@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจัดการข้อมูล - กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Sarabun', sans-serif; background: #f4f7fb; color: #1f2937; }
+  header { background: #0b5394; color: #fff; padding: 20px; text-align: center; }
+  main { max-width: 900px; margin: 30px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  h2 { color: #0b5394; margin-top: 0; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; margin-bottom: 6px; font-weight: 600; }
+  input, textarea, select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 1rem; }
+  textarea { resize: vertical; height: 120px; }
+  button { background: #1e88e5; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1565c0; }
+  .notice { background: #e3f0ff; color: #0b5394; padding: 12px; border-radius: 8px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ระบบจัดการข้อมูล (Admin)</h1>
+  <p>กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนชุมแพศึกษา</p>
+</header>
+
+<main>
+  <div class="notice">
+    <strong>สถานะ:</strong> หน้า Admin กำลังเชื่อมต่อกับ Supabase คุณสามารถเพิ่มข่าวสารหรือข้อมูลใหม่ได้โดยตรงจากที่นี่
+  </div>
+
+  <h2>เพิ่มข่าวประชาสัมพันธ์</h2>
+  <form id="news-form">
+    <div class="form-group">
+      <label>หัวข้อข่าว</label>
+      <input type="text" id="title" required placeholder="ใส่หัวข้อข่าว...">
+    </div>
+    <div class="form-group">
+      <label>หมวดหมู่</label>
+      <input type="text" id="category" placeholder="เช่น กิจกรรม, ประชาสัมพันธ์">
+    </div>
+    <div class="form-group">
+      <label>เนื้อหาข่าว</label>
+      <textarea id="content" required placeholder="รายละเอียดข่าว..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>ลิงก์รูปภาพ (ถ้ามี)</label>
+      <input type="url" id="image_url" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>ผู้เขียน</label>
+      <input type="text" id="author" placeholder="ชื่อผู้โพสต์">
+    </div>
+    <button type="submit">บันทึกข่าวไปยัง Supabase</button>
+  </form>
+</main>
+
+<script>
+  // ===== ใส่ค่าเดียวกับหน้า index.html =====
+  const SUPABASE_URL = 'ใส่_PROJECT_URL_ตรงนี้';
+  const SUPABASE_KEY = 'ใส่_ANON_KEY_ตรงนี้';
+  // ====================================
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  document.getElementById('news-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('title').value;
+    const category = document.getElementById('category').value;
+    const content = document.getElementById('content').value;
+    const image_url = document.getElementById('image_url').value;
+    const author = document.getElementById('author').value;
+
+    const { error } = await sb.from('news').insert([{
+      title, category, content, image_url, author,
+      status: 'published',
+      published_date: new Date().toISOString().split('T')[0]
+    }]);
+
+    if (error) {
+      alert('บันทึกไม่สำเร็จ: ' + error.message);
+    } else {
+      alert('บันทึกข่าวลง Supabase สำเร็จ!');
+      document.getElementById('news-form').reset();
+    }
+  });
+</script>
+</body>
+</html>
