@@ -70,6 +70,14 @@
 
 <script>
 
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+  // เรียกใช้งานได้เลยเพราะ config.js ประกาศตัวแปรไว้ให้แล้ว
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  
+  // โค้ดที่เหลือต่อจากนี้เหมือนเดิม...
+</script>
   // =========================
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
