@@ -21,7 +21,7 @@
   
   /* Login Screen */
   .login-wrapper { display: flex; justify-content: center; align-items: center; height: 100vh; background: #d2d6de; }
-  .login-box { width: 360px; background: #fff; padding: 25px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,.1); }
+  .login-box { width: 380px; background: #fff; padding: 30px; border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,.15); }
   .login-box h2 { text-align: center; margin-bottom: 20px; color: #444; font-size: 1.4rem; }
 
   /* Admin Layout */
@@ -49,7 +49,7 @@
 
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
   
-  /* Forms & Tables */
+  /* Forms & Boxes */
   .box { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: 20px; margin-bottom: 20px; }
   .box-header { font-size: 1.1rem; font-weight: 600; color: #333; margin-bottom: 15px; border-bottom: 1px solid #f4f4f4; padding-bottom: 10px; }
   .form-group { margin-bottom: 15px; }
@@ -68,12 +68,16 @@
 <!-- หน้า Login -->
 <div id="login-screen" class="login-wrapper">
   <div class="login-box">
-    <h2><i class="fa fa-lock"></i> AdminLTE Login</h2>
-    <div id="login-error" class="error-msg hidden">รหัสผ่านไม่ถูกต้อง</div>
+    <h2><i class="fa fa-lock"></i> เข้าสู่ระบบ Admin</h2>
+    <div id="login-error" class="error-msg hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
     <form id="login-form">
       <div class="form-group">
-        <label>รหัสผ่านผู้ดูแลระบบ</label>
-        <input type="password" id="admin-password" required placeholder="ใส่รหัสผ่าน...">
+        <label>ชื่อผู้ใช้งาน (Username)</label>
+        <input type="text" id="admin-user" required placeholder="เช่น admin">
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน (Password)</label>
+        <input type="password" id="admin-pass" required placeholder="รหัสผ่าน...">
       </div>
       <button type="submit" class="btn" style="width: 100%;">เข้าสู่ระบบ</button>
     </form>
@@ -95,7 +99,7 @@
   <div class="main-content">
     <div class="main-header">
       <span style="font-weight: 600; font-size: 1.1rem;"><i class="fa fa-user-shield"></i> ระบบจัดการข้อมูลกลุ่มสาระฯ</span>
-      <span>โรงเรียนชุมแพศึกษา</span>
+      <span id="admin-welcome">โรงเรียนชุมแพศึกษา</span>
     </div>
 
     <div class="content-body">
@@ -125,8 +129,8 @@
           </div>
         </div>
         <div class="box">
-          <div class="box-header">ยินดีต้อนรับสู่ระบบจัดการเว็บไซต์ AdminLTE</div>
-          <p>เลือกเมนูด้านซ้ายเพื่อเพิ่มหรือจัดการข้อมูลในฐานข้อมูล Supabase ได้ทันทีครับ</p>
+          <div class="box-header">ยินดีต้อนรับเข้าสู่ระบบจัดการเว็บไซต์</div>
+          <p>ข้อมูลทั้งหมดดึงและบันทึกตรงกับฐานข้อมูล Supabase เรียบร้อยแล้ว เลือกเมนูด้านซ้ายเพื่อจัดการข้อมูลได้เลยครับ</p>
         </div>
       </div>
 
@@ -169,27 +173,45 @@
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   if (sessionStorage.getItem('admin_logged') === 'true') {
-    showAdmin();
+    showAdmin(sessionStorage.getItem('admin_name') || 'แอดมิน');
   }
 
-  document.getElementById('login-form').addEventListener('submit', (e) => {
+  // ตรวจสอบรหัสผ่านจากตาราง admins ใน Supabase
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (document.getElementById('admin-password').value === 'CPS-SciTech-2569') {
-      sessionStorage.setItem('admin_logged', 'true');
-      showAdmin();
-    } else {
+    const user = document.getElementById('admin-user').value.trim();
+    const pass = document.getElementById('admin-pass').value.trim();
+
+    try {
+      const { data, error } = await sb
+        .from('admins')
+        .select('*')
+        .eq('username', user)
+        .eq('password', pass)
+        .single();
+
+      if (error || !data) {
+        document.getElementById('login-error').classList.remove('hidden');
+      } else {
+        sessionStorage.setItem('admin_logged', 'true');
+        sessionStorage.setItem('admin_name', data.name || data.username);
+        showAdmin(data.name || data.username);
+      }
+    } catch (err) {
+      console.error(err);
       document.getElementById('login-error').classList.remove('hidden');
     }
   });
 
-  function showAdmin() {
+  function showAdmin(name) {
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('admin-screen').classList.remove('hidden');
+    document.getElementById('admin-welcome').innerText = 'ยินดีต้อนรับ, ' + name;
     loadStats();
   }
 
   function logout() {
-    sessionStorage.removeItem('admin_logged');
+    sessionStorage.clear();
     location.reload();
   }
 
