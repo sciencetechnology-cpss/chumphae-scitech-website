@@ -6,6 +6,7 @@
 <title>กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนชุมแพศึกษา</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Sarabun', sans-serif; background: #f4f7fb; color: #1f2937; }
@@ -69,17 +70,6 @@
 <footer>© กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนชุมแพศึกษา</footer>
 
 <script>
-
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script>
-  // เรียกใช้งานได้เลยเพราะ config.js ประกาศตัวแปรไว้ให้แล้ว
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  
-  // โค้ดที่เหลือต่อจากนี้เหมือนเดิม...
-</script>
-  // =========================
-
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   function esc(s) {
