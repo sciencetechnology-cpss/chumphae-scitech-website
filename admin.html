@@ -3,271 +3,355 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบจัดการข้อมูล (Admin Dashboard) - กลุ่มสาระฯ วิทยาศาสตร์ฯ</title>
+<title>ระบบจัดการข้อมูล (Admin) - กลุ่มสาระฯ วิทยาศาสตร์ฯ</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <style>
   :root {
-    --sidebar-bg: #222d32;
-    --sidebar-hover: #1e282c;
-    --primary: #3c8dbc;
-    --primary-dark: #367fa9;
-    --content-bg: #ecf0f5;
+    --primary: #1b5e20;
+    --primary-light: #2e7d32;
+    --bg-color: #f4f6f5;
+    --sidebar-width: 260px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Sarabun', sans-serif; background: var(--content-bg); color: #333; }
+  body { margin: 0; font-family: 'Sarabun', sans-serif; background: var(--bg-color); color: #333; display: flex; min-height: 100vh; }
   
-  /* Login Screen */
-  .login-wrapper { display: flex; justify-content: center; align-items: center; height: 100vh; background: #d2d6de; }
-  .login-box { width: 380px; background: #fff; padding: 30px; border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,.15); }
-  .login-box h2 { text-align: center; margin-bottom: 20px; color: #444; font-size: 1.4rem; }
+  /* Login */
+  .login-container { display: flex; justify-content: center; align-items: center; width: 100vw; height: 100vh; background: #e8ede9; }
+  .login-box { width: 380px; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .login-box h2 { text-align: center; color: var(--primary); margin-bottom: 20px; }
 
-  /* Admin Layout */
-  .wrapper { display: flex; min-height: 100vh; }
-  aside { width: 230px; background: var(--sidebar-bg); color: #b8c7ce; flex-shrink: 0; display: flex; flex-direction: column; }
-  .brand-logo { background: #367fa9; color: #fff; padding: 15px; text-align: center; font-size: 1.1rem; font-weight: 700; }
-  .sidebar-menu { list-style: none; padding: 0; margin: 0; }
-  .sidebar-menu li a { display: flex; align-items: center; padding: 12px 15px; color: #b8c7ce; text-decoration: none; gap: 10px; font-weight: 500; transition: background .2s, color .2s; cursor: pointer; }
-  .sidebar-menu li a:hover, .sidebar-menu li.active a { background: var(--sidebar-hover); color: #fff; border-left: 4px solid var(--primary); }
-  
-  .main-content { flex-grow: 1; display: flex; flex-direction: column; }
-  .main-header { background: #fff; padding: 15px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.1); display: flex; justify-content: space-between; align-items: center; }
-  .content-body { padding: 20px; }
+  /* Sidebar */
+  aside { width: var(--sidebar-width); background: var(--primary); color: #fff; position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; z-index: 100; }
+  .brand { padding: 20px; font-size: 1.1rem; font-weight: bold; background: #113814; text-align: center; }
+  .menu-list { list-style: none; padding: 0; margin: 0; }
+  .menu-list li a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #e8f5e9; text-decoration: none; font-size: 0.95rem; transition: background 0.2s; cursor: pointer; border-left: 4px solid transparent; }
+  .menu-list li a:hover, .menu-list li.active a { background: var(--primary-light); border-left-color: #a5d6a7; color: #fff; }
+  .menu-list li.logout a { color: #ffcdd2; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
 
-  /* Dashboard Cards */
-  .small-box { border-radius: 4px; position: relative; display: block; margin-bottom: 20px; box-shadow: 0 1px 1px rgba(0,0,0,0.1); color: #fff; padding: 20px; overflow: hidden; }
-  .small-box h3 { font-size: 2.2rem; font-weight: bold; margin: 0 0 10px; }
-  .small-box p { font-size: 1rem; margin: 0; }
-  .small-box .icon { position: absolute; top: 10px; right: 15px; font-size: 60px; color: rgba(0,0,0,0.15); }
+  /* Main Content */
+  .main-content { margin-left: var(--sidebar-width); flex-grow: 1; padding: 30px; }
+  .header-bar { background: #fff; padding: 15px 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
   
-  .bg-aqua { background: #00c0ef !important; }
-  .bg-green { background: #00a65a !important; }
-  .bg-yellow { background: #f39c12 !important; }
-  .bg-red { background: #dd4b39 !important; }
+  .card-box { background: #fff; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 25px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 1.2rem; font-weight: 600; color: var(--primary); border-bottom: 2px solid #e8f5e9; padding-bottom: 10px; }
 
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
-  
-  /* Forms & Boxes */
-  .box { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: 20px; margin-bottom: 20px; }
-  .box-header { font-size: 1.1rem; font-weight: 600; color: #333; margin-bottom: 15px; border-bottom: 1px solid #f4f4f4; padding-bottom: 10px; }
-  .form-group { margin-bottom: 15px; }
-  label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.95rem; }
-  input, textarea, select { width: 100%; padding: 10px; border: 1px solid #d2d6de; border-radius: 4px; font-family: inherit; font-size: 0.95rem; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
+  input, textarea, select { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
   textarea { resize: vertical; height: 100px; }
-  .btn { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: 600; cursor: pointer; }
-  .btn:hover { background: var(--primary-dark); }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+  .btn:hover { background: var(--primary-light); }
+  .btn-danger { background: #dc2626; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-warning { background: #d97706; color: #fff; }
+
+  .table-container { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 0.95rem; }
+  th { background: #f8fafc; color: var(--primary); font-weight: 700; }
   
   .hidden { display: none !important; }
-  .error-msg { color: #dd4b39; font-size: 0.9rem; margin-bottom: 10px; text-align: center; }
+  .error { color: #dc2626; font-size: 0.9rem; margin-bottom: 10px; text-align: center; }
 </style>
 </head>
 <body>
 
-<!-- หน้า Login -->
-<div id="login-screen" class="login-wrapper">
+<!-- Login Screen -->
+<div id="login-screen" class="login-container">
   <div class="login-box">
-    <h2><i class="fa fa-lock"></i> เข้าสู่ระบบ Admin</h2>
-    <div id="login-error" class="error-msg hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+    <h2><i class="fa-solid fa-lock"></i> ระบบจัดการ (Admin)</h2>
+    <div id="login-error" class="error hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
     <form id="login-form">
       <div class="form-group">
         <label>ชื่อผู้ใช้งาน (Username)</label>
-        <input type="text" id="admin-user" required placeholder="เช่น admin">
+        <input type="text" id="username" required placeholder="เช่น admin">
       </div>
       <div class="form-group">
         <label>รหัสผ่าน (Password)</label>
-        <input type="password" id="admin-pass" required placeholder="รหัสผ่าน...">
+        <input type="password" id="password" required placeholder="รหัสผ่าน...">
       </div>
-      <button type="submit" class="btn" style="width: 100%;">เข้าสู่ระบบ</button>
+      <button type="submit" class="btn" style="width: 100%; justify-content: center; padding: 12px;">เข้าสู่ระบบ</button>
     </form>
   </div>
 </div>
 
-<!-- หน้า Dashboard หลัก -->
-<div id="admin-screen" class="wrapper hidden">
+<!-- Admin Panel -->
+<div id="admin-screen" class="hidden" style="display: flex; width: 100%;">
   <aside>
-    <div class="brand-logo"><i class="fa fa-tachometer-alt"></i> AdminLTE</div>
-    <ul class="sidebar-menu">
-      <li id="menu-dash" class="active"><a onclick="switchTab('dash')"><i class="fa fa-home"></i> หน้าแรก / สถิติ</a></li>
-      <li id="menu-news"><a onclick="switchTab('news')"><i class="fa fa-newspaper"></i> เพิ่มข่าวประชาสัมพันธ์</a></li>
-      <li id="menu-staff"><a onclick="switchTab('staff')"><i class="fa fa-users"></i> เพิ่มบุคลากร</a></li>
-      <li><a onclick="logout()" style="color: #ff9999;"><i class="fa fa-sign-out-alt"></i> ออกจากระบบ</a></li>
+    <div class="brand"><i class="fa-solid fa-shield-halved"></i> Super Admin</div>
+    <ul class="menu-list">
+      <li id="m-news" class="active"><a onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i> ข่าวประชาสัมพันธ์</a></li>
+      <li id="m-staff"><a onclick="switchTab('staff')"><i class="fa-solid fa-users"></i> บุคลากร</a></li>
+      <li id="m-works"><a onclick="switchTab('works')"><i class="fa-solid fa-trophy"></i> ผลงานนักเรียน</a></li>
+      <li id="m-exams"><a onclick="switchTab('exams')"><i class="fa-solid fa-file-lines"></i> คลังข้อสอบ</a></li>
+      <li class="logout"><a onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</a></li>
     </ul>
   </aside>
 
   <div class="main-content">
-    <div class="main-header">
-      <span style="font-weight: 600; font-size: 1.1rem;"><i class="fa fa-user-shield"></i> ระบบจัดการข้อมูลกลุ่มสาระฯ</span>
-      <span id="admin-welcome">โรงเรียนชุมแพศึกษา</span>
+    <div class="header-bar">
+      <span id="welcome-text" style="font-weight: 600; font-size: 1.1rem; color: var(--primary);">ยินดีต้อนรับ</span>
+      <a href="index.html" target="_blank" class="btn" style="background: #374151;"><i class="fa-solid fa-globe"></i> ไปยังหน้าเว็บไซต์หลัก</a>
     </div>
 
-    <div class="content-body">
-      
-      <!-- Tab: Dashboard สถิติ -->
-      <div id="tab-dash">
-        <div class="row">
-          <div class="small-box bg-aqua">
-            <h3 id="stat-news">0</h3>
-            <p>ข่าวประชาสัมพันธ์</p>
-            <div class="icon"><i class="fa fa-newspaper"></i></div>
-          </div>
-          <div class="small-box bg-green">
-            <h3 id="stat-staff">0</h3>
-            <p>บุคลากรทั้งหมด</p>
-            <div class="icon"><i class="fa fa-users"></i></div>
-          </div>
-          <div class="small-box bg-yellow">
-            <h3 id="stat-works">0</h3>
-            <p>ผลงานนักเรียน</p>
-            <div class="icon"><i class="fa fa-trophy"></i></div>
-          </div>
-          <div class="small-box bg-red">
-            <h3 id="stat-exams">0</h3>
-            <p>คลังข้อสอบ</p>
-            <div class="icon"><i class="fa fa-file-alt"></i></div>
-          </div>
-        </div>
-        <div class="box">
-          <div class="box-header">ยินดีต้อนรับเข้าสู่ระบบจัดการเว็บไซต์</div>
-          <p>ข้อมูลทั้งหมดดึงและบันทึกตรงกับฐานข้อมูล Supabase เรียบร้อยแล้ว เลือกเมนูด้านซ้ายเพื่อจัดการข้อมูลได้เลยครับ</p>
-        </div>
+    <!-- Tab: ข่าวประชาสัมพันธ์ -->
+    <div id="tab-news" class="card-box">
+      <div class="card-header">
+        <span><i class="fa-solid fa-newspaper"></i> จัดการข่าวประชาสัมพันธ์</span>
+        <button class="btn" onclick="openNewsModal()"><i class="fa-solid fa-plus"></i> เพิ่มข่าวใหม่</button>
       </div>
-
-      <!-- Tab: เพิ่มข่าว -->
-      <div id="tab-news" class="hidden">
-        <div class="box">
-          <div class="box-header"><i class="fa fa-plus-circle"></i> เพิ่มข่าวประชาสัมพันธ์</div>
-          <form id="news-form">
-            <div class="form-group"><label>หัวข้อข่าว</label><input type="text" id="news-title" required></div>
-            <div class="form-group"><label>หมวดหมู่</label><input type="text" id="news-category" placeholder="เช่น กิจกรรม, ประชาสัมพันธ์"></div>
-            <div class="form-group"><label>เนื้อหาข่าว</label><textarea id="news-content" required></textarea></div>
-            <div class="form-group"><label>ลิงก์รูปภาพ (URL)</label><input type="url" id="news-image"></div>
-            <div class="form-group"><label>ผู้เขียน</label><input type="text" id="news-author"></div>
-            <button type="submit" class="btn">บันทึกข่าวไปยัง Supabase</button>
-          </form>
-        </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>หัวข้อข่าว</th><th>หมวดหมู่</th><th>วันที่</th><th>ผู้เขียน</th><th>จัดการ</th></tr></thead>
+          <tbody id="news-table-body"><tr><td colspan="5" style="text-align:center;">กำลังโหลด...</td></tr></tbody>
+        </table>
       </div>
-
-      <!-- Tab: เพิ่มบุคลากร -->
-      <div id="tab-staff" class="hidden">
-        <div class="box">
-          <div class="box-header"><i class="fa fa-user-plus"></i> เพิ่มข้อมูลบุคลากร</div>
-          <form id="staff-form">
-            <div class="form-group"><label>คำนำหน้าชื่อ</label><input type="text" id="staff-prefix" placeholder="เช่น นาย, ดร."></div>
-            <div class="form-group"><label>ชื่อ - นามสกุล</label><input type="text" id="staff-name" required></div>
-            <div class="form-group"><label>ตำแหน่ง</label><input type="text" id="staff-position" placeholder="เช่น ครูชำนาญการพิเศษ"></div>
-            <div class="form-group"><label>หน้าที่ในกลุ่มสาระฯ</label><input type="text" id="staff-role" placeholder="เช่น หัวหน้ากลุ่มสาระฯ"></div>
-            <div class="form-group"><label>ลิงก์รูปภาพโปรไฟล์</label><input type="url" id="staff-photo"></div>
-            <div class="form-group"><label>ลำดับการแสดงผล</label><input type="number" id="staff-order" value="1"></div>
-            <button type="submit" class="btn">บันทึกบุคลากรไปยัง Supabase</button>
-          </form>
-        </div>
-      </div>
-
     </div>
+
+    <!-- Tab: บุคลากร -->
+    <div id="tab-staff" class="card-box hidden">
+      <div class="card-header">
+        <span><i class="fa-solid fa-users"></i> จัดการข้อมูลบุคลากร</span>
+        <button class="btn" onclick="openStaffModal()"><i class="fa-solid fa-plus"></i> เพิ่มบุคลากร</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>ชื่อ-นามสกุล</th><th>ตำแหน่ง</th><th>ลำดับ</th><th>จัดการ</th></tr></thead>
+          <tbody id="staff-table-body"><tr><td colspan="4" style="text-align:center;">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: ผลงานนักเรียน -->
+    <div id="tab-works" class="card-box hidden">
+      <div class="card-header">
+        <span><i class="fa-solid fa-trophy"></i> จัดการผลงานนักเรียน</span>
+        <button class="btn" onclick="openWorkModal()"><i class="fa-solid fa-plus"></i> เพิ่มผลงาน</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>ชื่อผลงาน</th><th>นักเรียน</th><th>รางวัล</th><th>จัดการ</th></tr></thead>
+          <tbody id="works-table-body"><tr><td colspan="4" style="text-align:center;">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: คลังข้อสอบ -->
+    <div id="tab-exams" class="card-box hidden">
+      <div class="card-header">
+        <span><i class="fa-solid fa-file-lines"></i> จัดการคลังข้อสอบ</span>
+        <button class="btn" onclick="openExamModal()"><i class="fa-solid fa-plus"></i> เพิ่มข้อสอบ</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>ชื่อข้อสอบ</th><th>ปี พ.ศ.</th><th>แท็ก</th><th>จัดการ</th></tr></thead>
+          <tbody id="exams-table-body"><tr><td colspan="4" style="text-align:center;">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
+</div>
+
+<!-- Simple Form Modal / Area for Add -->
+<div id="form-container" class="card-box hidden" style="max-width: 700px; margin: 0 auto 30px;">
+  <div class="card-header"><span id="form-title">เพิ่มข้อมูล</span> <button class="btn btn-danger" onclick="closeForm()">ปิด</button></div>
+  <form id="dynamic-form">
+    <div id="form-fields"></div>
+    <button type="submit" class="btn" style="margin-top: 15px;">บันทึกข้อมูล</button>
+  </form>
 </div>
 
 <script>
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let currentTab = 'news';
+  let editId = null;
 
   if (sessionStorage.getItem('admin_logged') === 'true') {
-    showAdmin(sessionStorage.getItem('admin_name') || 'แอดมิน');
+    startAdmin(sessionStorage.getItem('admin_name') || 'แอดมิน');
   }
 
-  // ตรวจสอบรหัสผ่านจากตาราง admins ใน Supabase
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const user = document.getElementById('admin-user').value.trim();
-    const pass = document.getElementById('admin-pass').value.trim();
-
-    try {
-      const { data, error } = await sb
-        .from('admins')
-        .select('*')
-        .eq('username', user)
-        .eq('password', pass)
-        .single();
-
-      if (error || !data) {
-        document.getElementById('login-error').classList.remove('hidden');
-      } else {
-        sessionStorage.setItem('admin_logged', 'true');
-        sessionStorage.setItem('admin_name', data.name || data.username);
-        showAdmin(data.name || data.username);
-      }
-    } catch (err) {
-      console.error(err);
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    const { data, error } = await sb.from('admins').select('*').eq('username', u).eq('password', p).single();
+    if (error || !data) {
       document.getElementById('login-error').classList.remove('hidden');
+    } else {
+      sessionStorage.setItem('admin_logged', 'true');
+      sessionStorage.setItem('admin_name', data.name || data.username);
+      startAdmin(data.name || data.username);
     }
   });
 
-  function showAdmin(name) {
+  function startAdmin(name) {
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('admin-screen').classList.remove('hidden');
-    document.getElementById('admin-welcome').innerText = 'ยินดีต้อนรับ, ' + name;
-    loadStats();
+    document.getElementById('welcome-text').innerText = 'ยินดีต้อนรับ, ' + name;
+    loadTable('news');
   }
 
-  function logout() {
-    sessionStorage.clear();
-    location.reload();
-  }
+  function logout() { sessionStorage.clear(); location.reload(); }
 
   function switchTab(tab) {
-    ['dash', 'news', 'staff'].forEach(t => {
+    ['news', 'staff', 'works', 'exams'].forEach(t => {
       document.getElementById('tab-' + t).classList.add('hidden');
-      document.getElementById('menu-' + t).classList.remove('active');
+      document.getElementById('m-' + t).classList.remove('active');
     });
     document.getElementById('tab-' + tab).classList.remove('hidden');
-    document.getElementById('menu-' + tab).classList.add('active');
-    if(tab === 'dash') loadStats();
+    document.getElementById('m-' + tab).classList.add('active');
+    currentTab = tab;
+    closeForm();
+    loadTable(tab);
   }
 
-  async function loadStats() {
-    try {
-      const [n, s, w, e] = await Promise.all([
-        sb.from('news').select('*', { count: 'exact', head: true }),
-        sb.from('staff').select('*', { count: 'exact', head: true }),
-        sb.from('student_works').select('*', { count: 'exact', head: true }),
-        sb.from('exam_bank').select('*', { count: 'exact', head: true })
-      ]);
-      document.getElementById('stat-news').innerText = n.count || 0;
-      document.getElementById('stat-staff').innerText = s.count || 0;
-      document.getElementById('stat-works').innerText = w.count || 0;
-      document.getElementById('stat-exams').innerText = e.count || 0;
-    } catch(err) { console.error(err); }
+  async function loadTable(tab) {
+    const tbody = document.getElementById(tab + '-table-body');
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">กำลังโหลด...</td></tr>';
+    const { data, error } = await sb.from(tab).select('*').order('id', { ascending: false });
+    if (error) { tbody.innerHTML = '<tr><td colspan="5" style="color:red;">โหลดไม่สำเร็จ</td></tr>'; return; }
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#666;">ยังไม่มีข้อมูล</td></tr>'; return; }
+
+    if (tab === 'news') {
+      tbody.innerHTML = data.map(r => `<tr><td>${r.title}</td><td>${r.category||''}</td><td>${r.published_date||''}</td><td>${r.author||''}</td><td><button class="btn btn-danger" onclick="delItem('news', ${r.id})">ลบ</button></td></tr>`).join('');
+    } else if (tab === 'staff') {
+      tbody.innerHTML = data.map(r => `<tr><td>${r.prefix||''}${r.full_name}</td><td>${r.position||''}</td><td>${r.order_no||1}</td><td><button class="btn btn-danger" onclick="delItem('staff', ${r.id})">ลบ</button></td></tr>`).join('');
+    } else if (tab === 'works') {
+      tbody.innerHTML = data.map(r => `<tr><td>${r.title}</td><td>${r.student_name}</td><td>${r.award||'-'}</td><td><button class="btn btn-danger" onclick="delItem('student_works', ${r.id})">ลบ</button></td></tr>`).join('');
+    } else if (tab === 'exams') {
+      tbody.innerHTML = data.map(r => `<tr><td>${r.title}</td><td>${r.year||''}</td><td>${r.tags||''}</td><td><button class="btn btn-danger" onclick="delItem('exam_bank', ${r.id})">ลบ</button></td></tr>`).join('');
+    }
   }
 
-  document.getElementById('news-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const { error } = await sb.from('news').insert([{
-      title: document.getElementById('news-title').value,
-      category: document.getElementById('news-category').value,
-      content: document.getElementById('news-content').value,
-      image_url: document.getElementById('news-image').value,
-      author: document.getElementById('news-author').value,
-      status: 'published',
-      published_date: new Date().toISOString().split('T')[0]
-    }]);
-    if(error) alert('บันทึกไม่สำเร็จ: ' + error.message);
-    else { alert('บันทึกข่าวสำเร็จ!'); document.getElementById('news-form').reset(); }
-  });
+  async function delItem(table, id) {
+    if(confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) {
+      await sb.from(table).delete().eq('id', id);
+      loadTable(currentTab);
+    }
+  }
 
-  document.getElementById('staff-form').addEventListener('submit', async (e) => {
+  function openNewsModal() {
+    editId = null;
+    document.getElementById('form-title').innerText = 'เพิ่มข่าวประชาสัมพันธ์';
+    document.getElementById('form-fields').innerHTML = `
+      <div class="form-group"><label>หัวข้อข่าว</label><input type="text" id="f-title" required></div>
+      <div class="form-group"><label>หมวดหมู่</label><input type="text" id="f-cat"></div>
+      <div class="form-group"><label>เนื้อหา</label><textarea id="f-content" required></textarea></div>
+      <div class="form-group"><label>ลิงก์รูปภาพ</label><input type="url" id="f-img"></div>
+      <div class="form-group"><label>ผู้เขียน</label><input type="text" id="f-author"></div>
+    `;
+    document.getElementById('form-container').classList.remove('hidden');
+  }
+
+  function openStaffModal() {
+    editId = null;
+    document.getElementById('form-title').innerText = 'เพิ่มข้อมูลบุคลากร';
+    document.getElementById('form-fields').innerHTML = `
+      <div class="form-group"><label>คำนำหน้า</label><input type="text" id="f-prefix" placeholder="นาย/นางสาว/ดร."></div>
+      <div class="form-group"><label>ชื่อ-นามสกุล</label><input type="text" id="f-name" required></div>
+      <div class="form-group"><label>ตำแหน่ง</label><input type="text" id="f-pos"></div>
+      <div class="form-group"><label>หน้าที่ในกลุ่มสาระฯ</label><input type="text" id="f-role"></div>
+      <div class="form-group"><label>ลิงก์รูปภาพโปรไฟล์</label><input type="url" id="f-photo"></div>
+      <div class="form-group"><label>ลำดับ</label><input type="number" id="f-order" value="1"></div>
+    `;
+    document.getElementById('form-container').classList.remove('hidden');
+  }
+
+  function openWorkModal() {
+    editId = null;
+    document.getElementById('form-title').innerText = 'เพิ่มผลงานนักเรียน';
+    document.getElementById('form-fields').innerHTML = `
+      <div class="form-group"><label>ชื่อผลงาน</label><input type="text" id="f-wtitle" required></div>
+      <div class="form-group"><label>ชื่อนักเรียน</label><input type="text" id="f-sname" required></div>
+      <div class="form-group"><label>ชั้น</label><input type="text" id="f-class"></div>
+      <div class="form-group"><label>รางวัล</label><input type="text" id="f-award"></div>
+      <div class="form-group"><label>รายละเอียด</label><textarea id="f-desc"></textarea></div>
+      <div class="form-group"><label>ลิงก์รูปภาพ</label><input type="url" id="f-wimg"></div>
+      <div class="form-group"><label>ลิงก์ไฟล์ผลงาน</label><input type="url" id="f-wfile"></div>
+    `;
+    document.getElementById('form-container').classList.remove('hidden');
+  }
+
+  function openExamModal() {
+    editId = null;
+    document.getElementById('form-title').innerText = 'เพิ่มคลังข้อสอบ';
+    document.getElementById('form-fields').innerHTML = `
+      <div class="form-group"><label>ชื่อข้อสอบ</label><input type="text" id="f-etitle" required></div>
+      <div class="form-group"><label>ปี พ.ศ.</label><input type="number" id="f-eyear" value="2568"></div>
+      <div class="form-group"><label>แท็ก / หมวด</label><input type="text" id="f-etag"></div>
+      <div class="form-group"><label>รายละเอียด</label><textarea id="f-edesc"></textarea></div>
+      <div class="form-group"><label>ลิงก์ไฟล์ข้อสอบ</label><input type="url" id="f-efile" required></div>
+    `;
+    document.getElementById('form-container').classList.remove('hidden');
+  }
+
+  function closeForm() {
+    document.getElementById('form-container').classList.add('hidden');
+  }
+
+  document.getElementById('dynamic-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { error } = await sb.from('staff').insert([{
-      prefix: document.getElementById('staff-prefix').value,
-      full_name: document.getElementById('staff-name').value,
-      position: document.getElementById('staff-position').value,
-      role_in_group: document.getElementById('staff-role').value,
-      photo_url: document.getElementById('staff-photo').value,
-      order_no: parseInt(document.getElementById('staff-order').value) || 1,
-      status: 'active'
-    }]);
-    if(error) alert('บันทึกไม่สำเร็จ: ' + error.message);
-    else { alert('บันทึกบุคลากรสำเร็จ!'); document.getElementById('staff-form').reset(); }
+    let table = '', payload = {};
+    if (currentTab === 'news') {
+      table = 'news';
+      payload = {
+        title: document.getElementById('f-title').value,
+        category: document.getElementById('f-cat').value,
+        content: document.getElementById('f-content').value,
+        image_url: document.getElementById('f-img').value,
+        author: document.getElementById('f-author').value,
+        status: 'published',
+        published_date: new Date().toISOString().split('T')[0]
+      };
+    } else if (currentTab === 'staff') {
+      table = 'staff';
+      payload = {
+        prefix: document.getElementById('f-prefix').value,
+        full_name: document.getElementById('f-name').value,
+        position: document.getElementById('f-pos').value,
+        role_in_group: document.getElementById('f-role').value,
+        photo_url: document.getElementById('f-photo').value,
+        order_no: parseInt(document.getElementById('f-order').value) || 1,
+        status: 'active'
+      };
+    } else if (currentTab === 'works') {
+      table = 'student_works';
+      payload = {
+        title: document.getElementById('f-wtitle').value,
+        student_name: document.getElementById('f-sname').value,
+        class_room: document.getElementById('f-class').value,
+        award: document.getElementById('f-award').value,
+        description: document.getElementById('f-desc').value,
+        image_url: document.getElementById('f-wimg').value,
+        file_url: document.getElementById('f-wfile').value,
+        status: 'published',
+        work_date: new Date().toISOString().split('T')[0]
+      };
+    } else if (currentTab === 'exams') {
+      table = 'exam_bank';
+      payload = {
+        title: document.getElementById('f-etitle').value,
+        year: parseInt(document.getElementById('f-eyear').value) || 2568,
+        tags: document.getElementById('f-etag').value,
+        description: document.getElementById('f-edesc').value,
+        file_url: document.getElementById('f-efile').value,
+        status: 'published'
+      };
+    }
+
+    const { error } = await sb.from(table).insert([payload]);
+    if (error) {
+      alert('บันทึกไม่สำเร็จ: ' + error.message);
+    } else {
+      alert('บันทึกข้อมูลสำเร็จ!');
+      closeForm();
+      loadTable(currentTab);
+    }
   });
 </script>
 </body>
