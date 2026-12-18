@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนชุมแพศึกษา</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Sarabun', sans-serif; background: #f4f7fb; color: #1f2937; }
+  header { background: linear-gradient(135deg, #0b5394, #1e88e5); color: #fff; padding: 28px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  nav { background: #fff; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 8px; }
+  nav a { color: #0b5394; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-weight: 600; }
+  nav a:hover { background: #e3f0ff; }
+  main { max-width: 1150px; margin: 0 auto; padding: 20px; }
+  section { margin-bottom: 40px; }
+  h2 { color: #0b5394; border-left: 5px solid #1e88e5; padding-left: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .card img { width: 100%; height: 170px; object-fit: cover; background: #e5e7eb; display: block; }
+  .card .body { padding: 12px 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .meta { color: #6b7280; font-size: .88rem; }
+  .tag { display: inline-block; background: #e3f0ff; color: #0b5394; padding: 2px 10px; border-radius: 12px; font-size: .8rem; margin-bottom: 6px; }
+  .staff { text-align: center; padding: 16px; }
+  .staff img { width: 110px; height: 110px; border-radius: 50%; margin: 0 auto 10px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #eef0f3; text-align: left; }
+  th { background: #0b5394; color: #fff; }
+  a.btn { display: inline-block; margin-top: 8px; background: #1e88e5; color: #fff; padding: 6px 14px; border-radius: 8px; text-decoration: none; font-size: .9rem; }
+  .empty { color: #6b7280; }
+  .error { color: #b91c1c; background: #fee2e2; padding: 10px; border-radius: 8px; }
+  footer { text-align: center; padding: 20px; color: #6b7280; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</h1>
+  <p>โรงเรียนชุมแพศึกษา</p>
+</header>
+
+<nav>
+  <a href="#news">ข่าว</a>
+  <a href="#staff">บุคลากร</a>
+  <a href="#gallery">ภาพกิจกรรม</a>
+  <a href="#works">ผลงานนักเรียน</a>
+  <a href="#calendar">ปฏิทิน</a>
+  <a href="#curriculum">หลักสูตร</a>
+  <a href="#exams">คลังข้อสอบ</a>
+  <a href="#documents">เอกสาร</a>
+</nav>
+
+<main>
+  <section id="news"><h2>ข่าวประชาสัมพันธ์</h2><div class="grid" id="news-list">กำลังโหลด...</div></section>
+  <section id="staff"><h2>บุคลากร</h2><div class="grid" id="staff-list">กำลังโหลด...</div></section>
+  <section id="gallery"><h2>ภาพกิจกรรม</h2><div class="grid" id="gallery-list">กำลังโหลด...</div></section>
+  <section id="works"><h2>ผลงานนักเรียน</h2><div class="grid" id="works-list">กำลังโหลด...</div></section>
+  <section id="calendar"><h2>ปฏิทินกิจกรรม</h2><div id="calendar-list">กำลังโหลด...</div></section>
+  <section id="curriculum"><h2>หลักสูตร / รายวิชา</h2><div id="curriculum-list">กำลังโหลด...</div></section>
+  <section id="exams"><h2>คลังข้อสอบ</h2><div class="grid" id="exams-list">กำลังโหลด...</div></section>
+  <section id="documents"><h2>เอกสารดาวน์โหลด</h2><div id="documents-list">กำลังโหลด...</div></section>
+</main>
+
+<footer>© กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนชุมแพศึกษา</footer>
+
+<script>
+  // ===== แก้ 2 บรรทัดนี้ =====
+  const SUPABASE_URL = 'ใส่_PROJECT_URL_ตรงนี้';
+  const SUPABASE_KEY = 'ใส่_ANON_KEY_ตรงนี้';
+  // =========================
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    return /^https?:\/\//i.test(u) ? u : '';
+  }
+  function imgUrl(u) {
+    u = safeUrl(u);
+    const m = u.match(/(?:\/d\/|[?&]id=)([\w-]{20,})/);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w800' : u;
+  }
+  function thDate(d) {
+    if (!d) return '';
+    const x = new Date(d);
+    return isNaN(x) ? esc(d) : x.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  function shortText(s, n) {
+    s = String(s || '').replace(/<[^>]*>/g, '');
+    return s.length > n ? s.slice(0, n) + '...' : s;
+  }
+  function img(u, alt) {
+    const src = imgUrl(u);
+    return src ? '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" referrerpolicy="no-referrer">' : '';
+  }
+  function link(u, text) {
+    const href = safeUrl(u);
+    return href ? '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener">' + text + '</a>' : '';
+  }
+
+  async function load(id, query, render, wrapTable) {
+    const box = document.getElementById(id);
+    try {
+      const { data, error } = await query;
+      if (error) throw error;
+      if (!data || !data.length) { box.innerHTML = '<p class="empty">ยังไม่มีข้อมูล</p>'; return; }
+      const html = data.map(render).join('');
+      box.innerHTML = wrapTable ? '<table>' + wrapTable + html + '</table>' : html;
+    } catch (e) {
+      console.error(id, e);
+      box.innerHTML = '<p class="error">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message || e) + '</p>';
+    }
+  }
+
+  // ข่าว
+  load('news-list',
+    sb.from('news').select('id,title,content,image_url,category,published_date,author')
+      .eq('status', 'published').order('published_date', { ascending: false }).limit(12),
+    r => '<div class="card">' + img(r.image_url, r.title) + '<div class="body">' +
+      (r.category ? '<span class="tag">' + esc(r.category) + '</span>' : '') +
+      '<h3>' + esc(r.title) + '</h3><div class="meta">' + thDate(r.published_date) +
+      (r.author ? ' · ' + esc(r.author) : '') + '</div><p>' + esc(shortText(r.content, 180)) + '</p></div></div>');
+
+  // บุคลากร
+  load('staff-list',
+    sb.from('staff').select('id,prefix,full_name,position,role_in_group,photo_url,order_no')
+      .eq('status', 'active').order('order_no', { ascending: true }),
+    r => '<div class="card staff">' + img(r.photo_url, r.full_name) +
+      '<h3>' + esc((r.prefix || '') + (r.full_name || '')) + '</h3>' +
+      '<div class="meta">' + esc(r.position) + '</div>' +
+      (r.role_in_group ? '<div class="meta">' + esc(r.role_in_group) + '</div>' : '') + '</div>');
+
+  // ภาพกิจกรรม
+  load('gallery-list',
+    sb.from('public_gallery').select('id,album_name,event_date,cover_url,image_url,caption,photo_count,external_link')
+      .order('event_date', { ascending: false }),
+    r => '<div class="card">' + img(r.cover_url || r.image_url, r.album_name) + '<div class="body">' +
+      '<h3>' + esc(r.album_name) + '</h3><div class="meta">' + thDate(r.event_date) +
+      (r.photo_count ? ' · ' + esc(r.photo_count) + ' ภาพ' : '') + '</div>' +
+      (r.caption ? '<p>' + esc(r.caption) + '</p>' : '') + link(r.external_link, 'ดูอัลบั้ม') + '</div></div>');
+
+  // ผลงานนักเรียน
+  load('works-list',
+    sb.from('student_works').select('id,title,student_name,class_room,description,award,image_url,file_url,work_date')
+      .eq('status', 'published').order('work_date', { ascending: false }),
+    r => '<div class="card">' + img(r.image_url, r.title) + '<div class="body">' +
+      (r.award ? '<span class="tag">' + esc(r.award) + '</span>' : '') +
+      '<h3>' + esc(r.title) + '</h3><div class="meta">' + esc(r.student_name) +
+      (r.class_room ? ' · ' + esc(r.class_room) : '') + '</div>' +
+      '<p>' + esc(shortText(r.description, 150)) + '</p>' + link(r.file_url, 'ดูผลงาน') + '</div></div>');
+
+  // ปฏิทิน
+  load('calendar-list',
+    sb.from('calendar_events').select('id,event_name,event_date,start_time,end_time,location')
+      .order('event_date', { ascending: true }),
+    r => '<tr><td>' + thDate(r.event_date) + '</td><td>' + esc(r.event_name) + '</td><td>' +
+      esc([r.start_time, r.end_time].filter(Boolean).join(' - ')) + '</td><td>' + esc(r.location) + '</td></tr>',
+    '<tr><th>วันที่</th><th>กิจกรรม</th><th>เวลา</th><th>สถานที่</th></tr>');
+
+  // หลักสูตร
+  load('curriculum-list',
+    sb.from('curriculum').select('id,level,subject_name,code,teacher,file_url,order_no')
+      .eq('status', 'active').order('order_no', { ascending: true }),
+    r => '<tr><td>' + esc(r.level) + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.subject_name) +
+      '</td><td>' + esc(r.teacher) + '</td><td>' + link(r.file_url, 'เปิดไฟล์') + '</td></tr>',
+    '<tr><th>ระดับชั้น</th><th>รหัสวิชา</th><th>รายวิชา</th><th>ผู้สอน</th><th>ไฟล์</th></tr>');
+
+  // คลังข้อสอบ
+  load('exams-list',
+    sb.from('exam_bank').select('id,title,tags,year,description,file_url')
+      .eq('status', 'published').order('year', { ascending: false }),
+    r => '<div class="card"><div class="body">' +
+      (r.year ? '<span class="tag">ปี ' + esc(r.year) + '</span>' : '') +
+      '<h3>' + esc(r.title) + '</h3><div class="meta">' + esc(r.tags) + '</div>' +
+      '<p>' + esc(shortText(r.description, 120)) + '</p>' + link(r.file_url, 'ดาวน์โหลดข้อสอบ') + '</div></div>');
+
+  // เอกสาร
+  load('documents-list',
+    sb.from('documents').select('id,title,category,description,file_url,upload_date')
+      .order('upload_date', { ascending: false }),
+    r => '<tr><td>' + esc(r.title) + '</td><td>' + esc(r.category) + '</td><td>' +
+      thDate(r.upload_date) + '</td><td>' + link(r.file_url, 'ดาวน์โหลด') + '</td></tr>',
+    '<tr><th>ชื่อเอกสาร</th><th>หมวด</th><th>วันที่</th><th>ไฟล์</th></tr>');
+</script>
+</body>
+</html>
