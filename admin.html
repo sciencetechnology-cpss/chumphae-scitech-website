@@ -6,6 +6,7 @@
 <title>ระบบจัดการข้อมูล - กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Sarabun', sans-serif; background: #f4f7fb; color: #1f2937; }
@@ -30,7 +31,7 @@
 
 <main>
   <div class="notice">
-    <strong>สถานะ:</strong> หน้า Admin กำลังเชื่อมต่อกับ Supabase คุณสามารถเพิ่มข่าวสารหรือข้อมูลใหม่ได้โดยตรงจากที่นี่
+    <strong>สถานะ:</strong> หน้า Admin เชื่อมต่อกับ Supabase แล้ว ข่าวที่เพิ่มจากที่นี่จะแสดงผลบนหน้าเว็บไซต์ทันที
   </div>
 
   <h2>เพิ่มข่าวประชาสัมพันธ์</h2>
@@ -60,18 +61,6 @@
 </main>
 
 <script>
-
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script>
-  // เรียกใช้งานได้เลยเพราะ config.js ประกาศตัวแปรไว้ให้แล้ว
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  
-  // โค้ดที่เหลือต่อจากนี้เหมือนเดิม...
-</script>
- 
-  // ====================================
-
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   document.getElementById('news-form').addEventListener('submit', async (e) => {
